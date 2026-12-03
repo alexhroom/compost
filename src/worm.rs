@@ -37,8 +37,8 @@ impl Worm {
 
     pub fn step(&mut self, text: &mut String, index: &LineIndex, rng: &mut impl RngExt) {
         for _ in 0..N_ATTEMPTS {
-            // random change to current direction of -1, 0 or 1
-            let next_rotation = rng.random_range(-1..=1);
+            // random change to current direction of up t0 90 degrees 
+            let next_rotation = rng.random_range(-2..=2);
             let mut next_direction = self.facing.checked_add_signed(next_rotation).unwrap_or(7);
             if next_direction > 7 {
                 next_direction = 0
