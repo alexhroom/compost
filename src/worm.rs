@@ -12,6 +12,7 @@ pub struct Worm {
     positions: VecDeque<LineCol>, // current position of worm segments, from tail to head
     facing: u32,                  // value 0-7 to indicate which way we last moved
     lengthening: bool,            // whether worm is getting longer on this step
+    temperature: i32              // amount worm can turn in one step 
 }
 
 impl Worm {
@@ -26,6 +27,7 @@ impl Worm {
             positions: VecDeque::new(),
             facing: rng.next_u32() & 7,
             lengthening: true,
+            temperature: 1
         };
         worm.positions.push_back(start_pos);
         for _ in 0..worm_length {
@@ -37,8 +39,8 @@ impl Worm {
 
     pub fn step(&mut self, text: &mut String, index: &LineIndex, rng: &mut impl RngExt) {
         for _ in 0..N_ATTEMPTS {
-            // random change to current direction of up t0 90 degrees 
-            let next_rotation = rng.random_range(-2..=2);
+            // next_rotation is random change in current direction
+            let next_rotation = rng.random_range(-1*self.temperature..=1*self.temperature);
             let mut next_direction = self.facing.checked_add_signed(next_rotation).unwrap_or(7);
             if next_direction > 7 {
                 next_direction = 0
@@ -61,11 +63,17 @@ impl Worm {
                             let tail_offset = index.offset(old_tail).unwrap();
                             replace_byte(text, tail_offset.into(), ' ').unwrap();
                         }
+                        // decrease temperature as we're unstuck
+                        if self.temperature > 1 {
+                            self.temperature -= 1
+                        }
                         break;
                     }
                 }
             }
         }
+        // if failed to step, increase temperature
+        self.temperature += 1
     }
 }
 
