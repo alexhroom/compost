@@ -24,8 +24,14 @@ impl Worm {
 
     pub fn step(&mut self, text: &mut String, index: &LineIndex, rng: &mut impl Rng) {
         loop {
-            let next_direction = rng.next_u32() & 7;
+            // random change to current direction of -1, 0 or 1
+            let next_rotation = (rng.next_u32() & 3) as i32 - 1;
+            let mut next_direction = self.facing.checked_add_signed(next_rotation).unwrap_or(7);
+            if next_direction > 7 {
+                next_direction = 0
+            }
             let next_point = get_direction(next_direction, self.positions.back().unwrap());
+
             // check next move is valid and doesn't self-intersect the worm
             if !self.positions.contains(&next_point) && next_direction != self.facing {
                 let offset = index.offset(next_point);
